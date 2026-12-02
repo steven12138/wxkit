@@ -206,7 +206,9 @@ def cmd_serve(args):
     import uvicorn
 
     from .server import create_app
-    app = create_app(_instance(args), token=args.token)
+    from .client import Bot
+    app = create_app(_instance(args), token=args.token,
+                     bot=Bot(_instance(args), sticker_download=args.sticker_download))
     uvicorn.run(app, host=args.host, port=args.port, log_level="info")
     return 0
 
@@ -260,6 +262,8 @@ def main(argv=None):
     serve.add_argument("--host", default="127.0.0.1")
     serve.add_argument("--port", type=int, default=8790)
     serve.add_argument("--token", default="", help="require 'Authorization: Bearer <token>'")
+    serve.add_argument("--sticker-download", action="store_true",
+                       help="fetch stickers missing from the local cache from WeChat's CDN (md5-checked)")
 
     args = parser.parse_args(argv)
     # Instance flags may also follow the subcommand.

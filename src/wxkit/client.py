@@ -266,9 +266,13 @@ class _Finder:
         return [make(i) for i in contacts if i.endswith("@chatroom") == self.rooms]
 
     async def find_all(self, query: str | dict | None = None, **filters) -> list[Contact]:
-        if isinstance(query, str):
-            filters = {"topic" if self.rooms else "name": query}
-        elif isinstance(query, dict):
+        """A plain string matches part of the name / topic, remark or id (like the HTTP API's ?q=);
+        a dict ({"name": ...}, {"topic": ...}, {"alias": ...}, {"id": ...}) matches exactly, or by
+        a compiled regex value, as in Wechaty."""
+        if isinstance(query, str) and not filters:
+            items = await asyncio.to_thread(self._all)
+            return [i for i in items if any(query in v for v in (i.id, i.name(), i.alias()) if v)]
+        if isinstance(query, dict):
             filters = {**query, **filters}
         items = await asyncio.to_thread(self._all)
         if not filters:
@@ -791,11 +795,13 @@ class Bot:
 
     # -- sending ----------------------------------------------------------------------------
     async def say(self, to: str | Contact, something: "str | FileBox", *,
-                  mentions: list[str] | tuple[str, ...] = (), quote: int | None = None) -> Message | None:
+                  mentions: list[str] | tuple[str, ...] = (), quote: int | str | None = None) -> Message | None:
         """Send text (split into WeChat-sized bubbles) or a picture; returns the last sent row.
         ``mentions`` (groups only: wxids or names) are real @ mentions on the first bubble;
         ``quote`` (a message's local id in this chat) makes the first bubble a reply to it."""
         chat = to.id if isinstance(to, Contact) else to
+        if quote is not None:
+            quote = int(quote)                 # Message.id is a string; the client wants the local id
         if isinstance(something, Contact):
             raise NotImplementedError("名片发送还不支持")
         if await asyncio.to_thread(self.native.owner_active):
