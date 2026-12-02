@@ -1,6 +1,6 @@
-# wxkit 参考：沙盒、登录、密钥、原生控制
+# 概念：沙盒、登录、密钥、原生控制
 
-[← 返回 README](../README.md)
+[English](../en/concepts.md) · [文档首页](README.md)
 
 ## wxkit：独立的微信模块和沙盒微信
 
