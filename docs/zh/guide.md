@@ -240,12 +240,12 @@ bot = Bot("sandbox:agent", sticker_download=True)
 
 发一个：直接写进文字里，`await room.say("[旺柴] 开玩笑的")`。哪种语言的代码都行；客户端自己的面板写的是中文代码。
 
-`wxkit.smileys` 里是客户端完整的表（147 个）：每种语言的代码，以及现在这张图画的是什么（英文描述，给看不见图的 bot 用）。
+`wxkit.smileys` 里是客户端完整的表（147 个）：每种语言的代码，以及现在这张图画的是什么（`look` 中文、`look_en` 英文，给看不见图的 bot 用）。
 
 ```python
 from wxkit import smileys
 
-smileys.smiley("[Facepalm]")        # Smiley(name='捂脸', aliases=('Facepalm', '掩面'), look='a hand over the face, grinning with tears…', common=True)
+smileys.smiley("[Facepalm]")        # Smiley(name='捂脸', aliases=('Facepalm', '掩面'), look='一只手捂着脸、咧嘴笑出了眼泪…', look_en='a hand over the face, grinning with tears…', common=True)
 smileys.normalize("笑死[Facepalm]")  # '笑死[捂脸]'：所有代码换成中文
 smileys.find(msg.text())            # [(start, end, Smiley), …]
 smileys.strip("[捂脸][Doge]")        # ''：这条是不是只有小黄脸

@@ -221,7 +221,8 @@ def create_app(instance: Instance | str = "host", token: str = "", bot: Bot | No
     @app.get("/smileys", dependencies=guard)
     async def smileys_table():
         from . import smileys
-        return [{"code": s.code, "name": s.name, "aliases": list(s.aliases), "look": s.look, "common": s.common}
+        return [{"code": s.code, "name": s.name, "aliases": list(s.aliases), "look": s.look,
+                 "look_en": s.look_en, "common": s.common}
                 for s in smileys.SMILEYS]
 
     @app.get("/rooms/{room}/members", dependencies=guard)

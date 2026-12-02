@@ -240,12 +240,12 @@ WeChat's small yellow faces are not stickers: they travel as text, the code in s
 
 To send one, put a code in the text: `await room.say("[旺柴] just kidding")`. Any language's code works; the Chinese one is what the client's own panel writes.
 
-`wxkit.smileys` has the client's full table (147 smileys): every language's code, and what the current picture shows, for a bot that cannot see it.
+`wxkit.smileys` has the client's full table (147 smileys): every language's code, and what the current picture shows (`look` in Chinese, `look_en` in English), for a bot that cannot see it.
 
 ```python
 from wxkit import smileys
 
-smileys.smiley("[Facepalm]")        # Smiley(name='捂脸', aliases=('Facepalm', '掩面'), look='a hand over the face, grinning with tears…', common=True)
+smileys.smiley("[Facepalm]")        # Smiley(name='捂脸', aliases=('Facepalm', '掩面'), look='一只手捂着脸、咧嘴笑出了眼泪…', look_en='a hand over the face, grinning with tears…', common=True)
 smileys.normalize("lol[Facepalm]")  # 'lol[捂脸]': every code in its Chinese form
 smileys.find(msg.text())            # [(start, end, Smiley), …]
 smileys.strip("[捂脸][Doge]")        # '': is the message only smileys?

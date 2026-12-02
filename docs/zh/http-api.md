@@ -53,7 +53,7 @@ data: {"id": "512", "chat": "45159260600@chatroom", "room": "45159260600@chatroo
 | GET | `/contacts?q=` | `[{id, name, alias, type}]`；q 匹配名字、备注或 wxid 的一部分 |
 | GET | `/rooms?q=` | `[{id, topic}]` |
 | GET | `/rooms/{room}/members?q=` | `[{id, name, group_nick, remark, nick}]`；带 q 时像 @ 列表那样找人（群昵称、备注、昵称、wxid、拼音），最像的在前 |
-| GET | `/smileys` | 小黄脸表：`[{code, name, aliases, look, common}]`（见 [小黄脸](guide.md#小黄脸捂脸)） |
+| GET | `/smileys` | 小黄脸表：`[{code, name, aliases, look, look_en, common}]`（见 [小黄脸](guide.md#小黄脸捂脸)） |
 | GET | `/chats?limit=100` | 会话列表：`[{id, name, unread, timestamp, summary, room}]`，最近的在前 |
 | GET | `/chats/{chat}/messages?limit=50&after=` | 微信已加载的消息，旧的在前；`after` 只要比这个 id 新的 |
 
