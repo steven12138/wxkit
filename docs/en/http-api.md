@@ -53,6 +53,7 @@ data: {"id": "512", "chat": "45159260600@chatroom", "room": "45159260600@chatroo
 | GET | `/contacts?q=` | `[{id, name, alias, type}]`; q matches part of the name, remark or wxid |
 | GET | `/rooms?q=` | `[{id, topic}]` |
 | GET | `/rooms/{room}/members?q=` | `[{id, name, group_nick, remark, nick}]`; with q, searches like WeChat's @ list (group nickname, remark, nickname, wxid, pinyin), best first |
+| GET | `/smileys` | the built-in smileys: `[{code, name, aliases, look, common}]` (see [Smileys](guide.md#built-in-smileys-facepalm)) |
 | GET | `/chats?limit=100` | the chat list: `[{id, name, unread, timestamp, summary, room}]`, most recent first |
 | GET | `/chats/{chat}/messages?limit=50&after=` | messages WeChat has loaded, oldest first; `after`: only ids above it |
 

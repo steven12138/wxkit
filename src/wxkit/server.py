@@ -218,6 +218,12 @@ def create_app(instance: Instance | str = "host", token: str = "", bot: Bot | No
             raise HTTPException(404, f"找不到联系人或群 {to}")
         return found
 
+    @app.get("/smileys", dependencies=guard)
+    async def smileys_table():
+        from . import smileys
+        return [{"code": s.code, "name": s.name, "aliases": list(s.aliases), "look": s.look, "common": s.common}
+                for s in smileys.SMILEYS]
+
     @app.get("/rooms/{room}/members", dependencies=guard)
     async def room_members(room: str, q: str = ""):
         need_login()

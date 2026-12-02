@@ -11,7 +11,7 @@ Everything wxkit can do, one feature at a time. Each section shows three ways to
 The two Python APIs are the same (designed after [Wechaty](https://wechaty.js.org), with [itchat](https://github.com/littlecodersh/ItChat)'s conveniences), so code moves between them almost unchanged; the Node client is Wechaty's API. The examples assume you followed [Getting started](getting-started.md): a sandboxed WeChat is logged in and, for the clients, `wxkit serve --instance sandbox:agent --port 8790` is running.
 
 Contents:
-[Receiving](#receiving-messages) · [Text](#sending-text) · [@ mentions](#-mentions) · [Quote](#quote-reply) · [Images](#images) · [Stickers](#stickers) · [Voice](#voice) · [Video and files](#video-and-files) · [Chat records](#chat-records-merged-forwards) · [Links, mini programs, transfers…](#links-mini-programs-transfers-red-packets-recalls) · [Contacts and rooms](#contacts-and-rooms) · [History](#history) · [Login](#login) · [Several accounts](#several-accounts) · [Errors and receipts](#errors-and-receipts)
+[Receiving](#receiving-messages) · [Text](#sending-text) · [@ mentions](#-mentions) · [Quote](#quote-reply) · [Images](#images) · [Stickers](#stickers) · [Smileys](#built-in-smileys-facepalm) · [Voice](#voice) · [Video and files](#video-and-files) · [Chat records](#chat-records-merged-forwards) · [Links, mini programs, transfers…](#links-mini-programs-transfers-red-packets-recalls) · [Contacts and rooms](#contacts-and-rooms) · [History](#history) · [Login](#login) · [Several accounts](#several-accounts) · [Errors and receipts](#errors-and-receipts)
 
 ---
 
@@ -233,6 +233,26 @@ bot = Bot("sandbox:agent", sticker_download=True)
 For the service: `wxkit serve --sticker-download`.
 
 **Sending**: send the sticker file as an image (`FileBox`, `say_image`, `sayImage`); it arrives as a picture.
+
+### Built-in smileys (`[Facepalm]`)
+
+WeChat's small yellow faces are not stickers: they travel as text, the code in square brackets, and each client draws the picture. The code is in the sender's language: a Chinese client writes `[捂脸]`, an English one `[Facepalm]`, a Traditional Chinese one `[掩面]`, all drawn as the same face. So `msg.text()` may contain codes in any language.
+
+To send one, put a code in the text: `await room.say("[旺柴] just kidding")`. Any language's code works; the Chinese one is what the client's own panel writes.
+
+`wxkit.smileys` has the client's full table (147 smileys): every language's code, and what the current picture shows, for a bot that cannot see it.
+
+```python
+from wxkit import smileys
+
+smileys.smiley("[Facepalm]")        # Smiley(name='捂脸', aliases=('Facepalm', '掩面'), look='a hand over the face, grinning with tears…', common=True)
+smileys.normalize("lol[Facepalm]")  # 'lol[捂脸]': every code in its Chinese form
+smileys.find(msg.text())            # [(start, end, Smiley), …]
+smileys.strip("[捂脸][Doge]")        # '': is the message only smileys?
+[s.code for s in smileys.SMILEYS if s.common]   # the ones in today's emoji panel
+```
+
+Clients: `GET /smileys` returns the same table.
 
 ---
 

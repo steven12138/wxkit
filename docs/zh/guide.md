@@ -11,7 +11,7 @@
 两个 Python 的接口是同一套（照着 [Wechaty](https://wechaty.js.org) 设计，带 [itchat](https://github.com/littlecodersh/ItChat) 的习惯写法），代码基本可以原样搬；Node 客户端就是 Wechaty 的写法。下面的例子默认你已经按 [快速开始](getting-started.md) 登录了一个沙盒微信，并且（用客户端时）跑着 `wxkit serve --instance sandbox:agent --port 8790`。
 
 目录：
-[收消息](#收消息) · [发文字](#发文字) · [@ 群成员](#-群成员) · [引用回复](#引用回复) · [图片](#图片) · [表情](#表情) · [语音](#语音) · [视频和文件](#视频和文件) · [聊天记录](#聊天记录合并转发) · [链接、小程序、转账等](#链接小程序转账红包撤回) · [联系人和群](#联系人和群) · [历史消息](#历史消息) · [登录](#登录) · [多个账号](#多个账号) · [出错和回执](#出错和回执)
+[收消息](#收消息) · [发文字](#发文字) · [@ 群成员](#-群成员) · [引用回复](#引用回复) · [图片](#图片) · [表情](#表情) · [小黄脸](#小黄脸捂脸) · [语音](#语音) · [视频和文件](#视频和文件) · [聊天记录](#聊天记录合并转发) · [链接、小程序、转账等](#链接小程序转账红包撤回) · [联系人和群](#联系人和群) · [历史消息](#历史消息) · [登录](#登录) · [多个账号](#多个账号) · [出错和回执](#出错和回执)
 
 ---
 
@@ -233,6 +233,26 @@ bot = Bot("sandbox:agent", sticker_download=True)
 服务端：`wxkit serve --sticker-download`（同样的开关）。
 
 **发表情**：把表情文件当图片发（`FileBox`、`say_image`、`sayImage`），对方看到的是图片。
+
+### 小黄脸（`[捂脸]`）
+
+微信自带的小黄脸不是表情包：它就是文字，方括号里一个代码，由每个客户端自己画出来。代码随发送者的语言：中文客户端写 `[捂脸]`，英文的写 `[Facepalm]`，繁体的写 `[掩面]`，画出来是同一张脸。所以 `msg.text()` 里可能出现任何一种语言的代码。
+
+发一个：直接写进文字里，`await room.say("[旺柴] 开玩笑的")`。哪种语言的代码都行；客户端自己的面板写的是中文代码。
+
+`wxkit.smileys` 里是客户端完整的表（147 个）：每种语言的代码，以及现在这张图画的是什么（英文描述，给看不见图的 bot 用）。
+
+```python
+from wxkit import smileys
+
+smileys.smiley("[Facepalm]")        # Smiley(name='捂脸', aliases=('Facepalm', '掩面'), look='a hand over the face, grinning with tears…', common=True)
+smileys.normalize("笑死[Facepalm]")  # '笑死[捂脸]'：所有代码换成中文
+smileys.find(msg.text())            # [(start, end, Smiley), …]
+smileys.strip("[捂脸][Doge]")        # ''：这条是不是只有小黄脸
+[s.code for s in smileys.SMILEYS if s.common]   # 现在表情面板里有的
+```
+
+客户端：`GET /smileys` 返回同一张表。
 
 ---
 

@@ -7,6 +7,7 @@ Layers (each usable on its own):
 * :mod:`wxkit.qr`       – login QR payload + scan status
 * :mod:`wxkit.native`   – low level: session list, contacts, native message rows, send
 * :mod:`wxkit.media`    – decrypt images / video frames / stickers
+* :mod:`wxkit.smileys`  – the built-in [捂脸]-style smileys: codes in every language, what each shows
 * :mod:`wxkit.client`   – Wechaty/itchat-style Bot, Contact, Room, Message, FileBox
 * :mod:`wxkit.server`   – the same over HTTP + SSE (``wxkit serve``)
 """

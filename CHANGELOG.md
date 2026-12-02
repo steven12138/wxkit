@@ -2,6 +2,11 @@
 
 All notable changes. Versions follow [Semantic Versioning](https://semver.org).
 
+## Unreleased
+
+- **Smileys** `wxkit.smileys`: the client's table of built-in `[捂脸]`-style smileys (147), with every
+  language's code (`[Facepalm]`, `[掩面]`…) and what each picture shows; `GET /smileys`.
+
 ## 0.1.0
 
 First release as its own project (split out of [FishCome](https://github.com/steven12138/FishCome) with its history).
