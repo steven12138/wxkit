@@ -10,7 +10,11 @@
     GET  /chats?limit=          the chat list (unread, last summary)
     GET  /chats/{id}/messages?limit=&after=
     GET  /media/{chat}/{msg_id}[?quality=hd|thumb]   the file of an image/video/sticker/file message
-    POST /send                  {"to": "<id, remark or nickname>", "text": "..."}
+    GET  /rooms/{id}/members?q= [{id, name, group_nick, remark, nick}]   (q: search like the @ list)
+    POST /send                  {"to": "<id, remark or nickname>", "text": "...",
+                                 "mentions": ["<wxid or name>", ...],   (groups: real @ mentions)
+                                 "quote": "<message id>"}               (reply to that message)
+    POST /chats/{id}/quote/clear  cancel a pending quote in that chat
     POST /send/image            {"to": ..., "path": "/local/file.jpg"}  or multipart (to, file)
 
 Messages in /events and /chats/*/messages have the shape of ``Message.to_dict()``.
@@ -214,13 +218,43 @@ def create_app(instance: Instance | str = "host", token: str = "", bot: Bot | No
             raise HTTPException(404, f"找不到联系人或群 {to}")
         return found
 
+    @app.get("/rooms/{room}/members", dependencies=guard)
+    async def room_members(room: str, q: str = ""):
+        need_login()
+        native = bot.native
+        try:
+            found = await asyncio.to_thread(native.find_member, room, q) if q else \
+                await asyncio.to_thread(native.members, room)
+        except NativeError as error:
+            raise HTTPException(404, str(error)) from error
+        return [{"id": m["username"], "group_nick": m.get("group_nick", ""), "remark": m.get("remark", ""),
+                 "nick": m.get("nick", ""),
+                 "name": m.get("group_nick") or m.get("remark") or m.get("nick") or m["username"]}
+                for m in found]
+
     @app.post("/send", dependencies=guard)
     async def send(body: dict):
         to, text = str(body.get("to", "")), str(body.get("text", ""))
         if not to or not text.strip():
             raise HTTPException(400, "需要 to 和 text")
-        sent = await (await target(to)).say(text)
+        mentions = body.get("mentions") or []
+        if not isinstance(mentions, list):
+            raise HTTPException(400, "mentions 要是列表")
+        quote = body.get("quote")
+        if quote is not None and not str(quote).isdecimal():
+            raise HTTPException(400, "quote 要是消息 id")
+        chat = (await target(to)).id
+        try:
+            sent = await bot.say(chat, text, mentions=[str(m) for m in mentions],
+                                 quote=int(quote) if quote is not None else None)
+        except NativeError as error:
+            raise HTTPException(400, str(error)) from error
         return {"ok": True, "message": sent.to_dict() if sent else None}
+
+    @app.post("/chats/{chat}/quote/clear", dependencies=guard)
+    async def clear_quote(chat: str):
+        need_login()
+        return {"cleared": await asyncio.to_thread(bot.native.clear_quote, chat)}
 
     @app.post("/send/image", dependencies=guard)
     async def send_image(request: Request):

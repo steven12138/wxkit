@@ -1,0 +1,15 @@
+{
+  "name": "wxkit-client",
+  "version": "0.1.0",
+  "description": "Node.js client for the local wxkit service (wxkit serve): WeChat bots in a few lines, wechaty-style",
+  "license": "MIT",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" } },
+  "files": ["dist", "README.md"],
+  "engines": { "node": ">=18" },
+  "scripts": { "build": "tsc", "prepare": "tsc" },
+  "repository": { "type": "git", "url": "git+https://github.com/steven12138/wxkit.git", "directory": "clients/node" },
+  "devDependencies": { "typescript": "^5.6.0", "@types/node": "^22.0.0" }
+}
