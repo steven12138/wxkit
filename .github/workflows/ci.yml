@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - name: Byte-compile the library and the Python client
+        run: python -m compileall -q src/wxkit clients/python/src
+      - name: Build wheels
+        run: |
+          uv build --out-dir dist
+          uv build clients/python --out-dir dist
+      - name: Import the built packages
+        run: |
+          uv venv /tmp/check
+          uv pip install --python /tmp/check dist/*.whl
+          /tmp/check/bin/python -c "import wxkit, wxkit.server, wxkit_client; print(wxkit.__version__, wxkit_client.__version__)"
+          /tmp/check/bin/wxkit --help > /dev/null
+
+  node:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: clients/node
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm ci
+      - run: npm run build
+      - name: Import the built package
+        run: node -e "import('./dist/index.js').then(m => { if (!m.WxkitBuilder || !m.Message) process.exit(1) })"
+      - run: npm pack --dry-run

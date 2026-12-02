@@ -1,0 +1,43 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check versions match the tag
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          grep -q "^version = \"$tag\"" pyproject.toml
+          grep -q "^version = \"$tag\"" clients/python/pyproject.toml
+          grep -q "\"version\": \"$tag\"" clients/node/package.json
+          grep -q "__version__ = \"$tag\"" src/wxkit/__init__.py
+      - name: Build the wheels
+        run: |
+          uv build --out-dir dist
+          uv build clients/python --out-dir dist
+      - name: Pack the Node client
+        working-directory: clients/node
+        run: |
+          npm ci
+          npm run build
+          npm pack --pack-destination ../../dist
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          notes="$(awk -v v="## ${GITHUB_REF_NAME#v}" '$0==v{f=1;next} /^## /{f=0} f' CHANGELOG.md)"
+          gh release create "$GITHUB_REF_NAME" dist/* --title "wxkit $GITHUB_REF_NAME" --notes "$notes"
