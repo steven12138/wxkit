@@ -445,6 +445,7 @@ class Message:
         m = self.raw
         return {
             "id": self.id, "chat": m.chat, "room": m.chat if m.chat.endswith("@chatroom") else None,
+            "room_topic": self.bot.display_name(m.chat) if m.chat.endswith("@chatroom") else None,
             "talker": m.sender, "talker_name": m.sender_name or self.bot.display_name(m.sender),
             "self": self.self(), "type": self.type().name, "kind": m.kind, "text": m.text,
             "mention_self": m.mentions_me, "quote": m.quote or None, "quote_talker": m.quote_sender or None,

@@ -21,6 +21,7 @@ from .qr import LoginQR, ScanStatus
 from .sandbox import Sandbox
 
 Wechaty = Bot          # familiar name
+__version__ = "0.1.0"
 
 __all__ = [
     "Bot", "Wechaty", "Contact", "Room", "Message", "MessageType", "ContactType", "FileBox", "Image",
