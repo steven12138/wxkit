@@ -59,6 +59,7 @@ CHAT_DETAIL = 0xA6A2490
 MESSAGE_VIEW = 0xA6A3230
 MESSAGE_MODEL = 0xA74C938
 TEXT_ROW = 0xA761040
+MAX_TEXT = 2000                     # one native text send; WeChat itself takes far longer messages
 LATE_ROW_WINDOW = 40                # old rows to look past the cursor for late-synced newer ones
 
 SEND_LABELS = (b"S\0e\0n\0d\0", "发送".encode("utf-16-le"))
@@ -73,6 +74,31 @@ FILEHELPER_ALIASES = {"filehelper", "文件传输助手", "file transfer"}
 SESSION_LINE = re.compile(r"([0-9A-Fa-f]+)\|(\d+)\|(-?\d+)\|(-?\d+)")
 DRAFT_BLOCKED = "NATIVE_ABORT A draft or other sendable content is already present"
 DRAFT_SETTLE_DELAYS = (0.15, 0.35)
+
+
+_BREAKS = ("\n", "。！？!?…", "；;，,、 ")   # paragraph, then sentence, then clause
+
+
+def chunk_text(text: str, limit: int = MAX_TEXT) -> list[str]:
+    """Split text WeChat cannot take in one bubble, at the latest paragraph break, else
+    sentence end, else clause break in the back two thirds; text within ``limit`` stays whole."""
+    text = text.strip()
+    limit = max(1, limit)
+    chunks: list[str] = []
+    while len(text) > limit:
+        window = text[:limit]
+        cut = limit
+        for marks in _BREAKS:
+            at = max(window.rfind(mark) for mark in marks)
+            if at >= limit // 3:
+                cut = at + 1
+                break
+        if piece := text[:cut].strip():
+            chunks.append(piece)
+        text = text[cut:].strip()
+    if text:
+        chunks.append(text)
+    return chunks
 
 
 @dataclass(frozen=True)
@@ -1237,15 +1263,12 @@ class WeChatNative:
         """Send ``text``; in a group, ``mentions`` (wxids) are @-ed first, the way WeChat's own
         @ picker inserts them (a real mention: the member is notified, not just "@name" text)."""
         text = text.strip()
-        if not text or len(text) > 150 or "\0" in text:
-            raise NativeError("微信单条消息需要 1–150 个字符")
+        if not text or len(text) > MAX_TEXT or "\0" in text:
+            raise NativeError(f"微信单条消息需要 1–{MAX_TEXT} 个字符")
         if mentions and not chat.endswith("@chatroom"):
             raise NativeError("只有群聊里能 @ 人")
         wanted = list(dict.fromkeys(self.resolve_member(chat, m) for m in mentions))
         pairs = [[m, self.member_name(chat, m)] for m in wanted]
-        binary = text.encode()
-        if len(binary) > 600:
-            raise NativeError("微信单条消息编码后过长")
         before = self._focus()
         if self.owner_active():
             raise NativeError("微信在前台；请先切到其他窗口")

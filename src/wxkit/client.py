@@ -49,14 +49,11 @@ from typing import Any, Callable
 from .errors import DeliveryError, NativeError
 from .instance import Instance, wxkit_home
 from .media import MediaStore, parse_sticker, video_files
-from .native import WeChatNative
+from .native import MAX_TEXT, WeChatNative, chunk_text
 from .parse import TYPE_KINDS, NativeMessage
 from .qr import LoginQR, LoginWatcher, ScanStatus
 
 log = logging.getLogger(__name__)
-
-MAX_TEXT = 150            # what one native send accepts
-
 
 class MessageType(IntEnum):
     """Wechaty's message types (plus System)."""
@@ -876,29 +873,6 @@ class Bot:
 
     async def get_mps(self) -> list[Contact]:
         return [c for c in await self.Contact.find_all() if c.type() == ContactType.Official]
-
-
-def chunk_text(text: str, limit: int = MAX_TEXT) -> list[str]:
-    """Split text into WeChat-sized bubbles, preferring sentence ends."""
-    text = text.strip()
-    if not text:
-        return []
-    limit = max(1, limit)
-    chunks: list[str] = []
-    rest = text
-    while len(rest) > limit:
-        cut = limit
-        for index in range(limit, max(0, limit // 2), -1):
-            if rest[index - 1] in "。！？!?；;…\n":
-                cut = index
-                break
-        piece = rest[:cut].strip()
-        if piece:
-            chunks.append(piece)
-        rest = rest[cut:].strip()
-    if rest:
-        chunks.append(rest)
-    return chunks
 
 
 __all__ = ["Bot", "Contact", "Room", "Message", "MessageType", "ContactType", "FileBox", "Image", "Quote",

@@ -87,7 +87,7 @@ await room?.say('hello all');
 await bot.say('filehelper', 'a note to myself');
 ```
 
-- Text over 150 characters is split into several messages (at sentence ends).
+- A message goes out whole; only text over 2000 characters is split (at a paragraph or sentence end).
 - Sending goes through WeChat's own input field and Send button and only succeeds once the message is read back; the returned `Message` carries its id in WeChat.
 - While the WeChat window is in the foreground (someone is using the account), sending pauses with `DeliveryError(code="foreground")`.
 
